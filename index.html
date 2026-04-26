@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>春招笔面试记录</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🌸 春招笔面试记录 🌸</h1>
+            <p class="subtitle">记录每一个重要的日子，不错过任何机会</p>
+        </header>
+
+        <div class="add-section">
+            <button class="add-btn" id="addBtn">
+                <span class="icon">✨</span> 添加新记录
+            </button>
+        </div>
+
+        <div class="modal" id="modal">
+            <div class="modal-content">
+                <h2>添加记录</h2>
+                <form id="eventForm">
+                    <div class="form-group">
+                        <label for="companyName">公司名称</label>
+                        <input type="text" id="companyName" placeholder="例如：阿里巴巴" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventType">事件类型</label>
+                        <select id="eventType" required>
+                            <option value="">请选择</option>
+                            <option value="笔试">📝 笔试</option>
+                            <option value="面试">💬 面试</option>
+                            <option value="群面">👥 群面</option>
+                            <option value="终面">🎯 终面</option>
+                            <option value="Offer">🎉 Offer</option>
+                            <option value="其他">📋 其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventDate">日期时间</label>
+                        <input type="datetime-local" id="eventDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventNote">备注（可选）</label>
+                        <textarea id="eventNote" placeholder="例如：面试链接、准备重点等..." rows="3"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="cancel-btn" id="cancelBtn">取消</button>
+                        <button type="submit" class="submit-btn">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label>状态筛选：</label>
+                <select id="statusFilter">
+                    <option value="all">全部</option>
+                    <option value="upcoming">即将到来</option>
+                    <option value="today">今天</option>
+                    <option value="past">已过去</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>类型筛选：</label>
+                <select id="typeFilter">
+                    <option value="all">全部类型</option>
+                    <option value="笔试">📝 笔试</option>
+                    <option value="面试">💬 面试</option>
+                    <option value="群面">👥 群面</option>
+                    <option value="终面">🎯 终面</option>
+                    <option value="Offer">🎉 Offer</option>
+                    <option value="其他">📋 其他</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <span class="stat-icon">📊</span>
+                <span class="stat-label">总记录</span>
+                <span class="stat-value" id="totalCount">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">⏰</span>
+                <span class="stat-label">即将到来</span>
+                <span class="stat-value" id="upcomingCount">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">✅</span>
+                <span class="stat-label">已完成</span>
+                <span class="stat-value" id="pastCount">0</span>
+            </div>
+        </div>
+
+        <div class="events-list" id="eventsList">
+            <div class="empty-state" id="emptyState">
+                <div class="empty-icon">🌟</div>
+                <p>还没有记录，点击上方按钮添加第一条记录吧！</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
