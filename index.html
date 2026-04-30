@@ -447,6 +447,187 @@
             font-size: 0.95rem;
             cursor: pointer;
         }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 20px 25px;
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(45deg, var(--primary-pink), var(--secondary-blue));
+            border-radius: 20px 20px 0 0;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.3rem;
+            color: var(--text-dark);
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: white;
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .modal-footer {
+            padding: 15px 25px 25px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn-edit {
+            background: linear-gradient(45deg, #2196F3, #64B5F6);
+            color: white;
+        }
+
+        .btn-edit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(33, 150, 243, 0.3);
+        }
+
+        .btn-cancel {
+            background: linear-gradient(45deg, #9E9E9E, #BDBDBD);
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(158, 158, 158, 0.3);
+        }
+
+        .recognition-result {
+            margin-top: 15px;
+            padding: 15px;
+            background: var(--success-green);
+            border-radius: 12px;
+            border: 2px solid #A5D6A7;
+        }
+
+        .recognition-result h4 {
+            margin-bottom: 10px;
+            color: #2E7D32;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .recognition-warning {
+            margin-top: 15px;
+            padding: 15px;
+            background: var(--warning-yellow);
+            border-radius: 12px;
+            border: 2px solid #FFE082;
+        }
+
+        .recognition-warning h4 {
+            margin-bottom: 10px;
+            color: #F57C00;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .field-status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            margin-left: 8px;
+        }
+
+        .field-status.found {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .field-status.missing {
+            background: #FFEBEE;
+            color: #C62828;
+        }
+
+        .test-cases-panel {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 12px;
+        }
+
+        .test-cases-panel h4 {
+            margin-bottom: 10px;
+            color: var(--text-dark);
+        }
+
+        .test-case-btn {
+            margin: 3px;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
     </style>
 </head>
 <body>
@@ -628,6 +809,7 @@
         let events = [];
         let smartExtractedData = null;
         let lastNotificationCheck = new Date();
+        let editingEventId = null;
 
         document.addEventListener('DOMContentLoaded', function() {
             loadEvents();
@@ -816,6 +998,9 @@
                         ` : ''}
 
                         <div class="event-actions">
+                            <button class="btn btn-edit" onclick="openEditModal(${event.id})">
+                                ✏️ 编辑
+                            </button>
                             <button class="btn btn-danger" onclick="deleteEvent(${event.id})">
                                 🗑️ 删除
                             </button>
@@ -838,6 +1023,78 @@
                 renderEvents();
                 updateStats();
             }
+        }
+
+        function openEditModal(id) {
+            const event = events.find(e => e.id === id);
+            if (!event) return;
+
+            editingEventId = id;
+            document.getElementById('modalTitle').textContent = '✏️ 编辑事件 - ' + event.company;
+
+            document.getElementById('editCompany').value = event.company;
+            document.getElementById('editEventType').value = event.type;
+            document.getElementById('editEventDate').value = event.date;
+            document.getElementById('editEventTime').value = event.time;
+            document.getElementById('editLocation').value = event.location || '';
+            document.getElementById('editNotes').value = event.notes || '';
+
+            document.getElementById('editReminder15').checked = event.reminders.reminder15;
+            document.getElementById('editReminder60').checked = event.reminders.reminder60;
+            document.getElementById('editReminderDay').checked = event.reminders.reminderDay;
+
+            document.getElementById('editModal').classList.add('show');
+        }
+
+        function closeEditModal() {
+            editingEventId = null;
+            document.getElementById('editModal').classList.remove('show');
+            document.getElementById('editForm').reset();
+        }
+
+        function closeEditModalOnOverlay(event) {
+            if (event.target === event.currentTarget) {
+                closeEditModal();
+            }
+        }
+
+        function saveEditEvent() {
+            if (editingEventId === null) return;
+
+            const company = document.getElementById('editCompany').value.trim();
+            const type = document.getElementById('editEventType').value;
+            const date = document.getElementById('editEventDate').value;
+            const time = document.getElementById('editEventTime').value;
+
+            if (!company || !type || !date || !time) {
+                alert('请填写完整信息（公司、类型、日期、时间）');
+                return;
+            }
+
+            const eventIndex = events.findIndex(e => e.id === editingEventId);
+            if (eventIndex === -1) return;
+
+            events[eventIndex] = {
+                ...events[eventIndex],
+                company: company,
+                type: type,
+                date: date,
+                time: time,
+                location: document.getElementById('editLocation').value.trim(),
+                notes: document.getElementById('editNotes').value.trim(),
+                reminders: {
+                    reminder15: document.getElementById('editReminder15').checked,
+                    reminder60: document.getElementById('editReminder60').checked,
+                    reminderDay: document.getElementById('editReminderDay').checked
+                },
+                updatedAt: new Date().toISOString()
+            };
+
+            saveEvents();
+            renderEvents();
+            updateStats();
+            closeEditModal();
+            showSuccessMessage('事件修改成功！');
         }
 
         function updateStats() {
@@ -915,115 +1172,579 @@
                 type: null,
                 date: null,
                 time: null,
-                location: null
+                location: null,
+                meetingLink: null,
+                meetingId: null
             };
 
-            if (content.includes('面试') || content.includes('终面') || content.includes('一面') || content.includes('二面') || content.includes('群面')) {
-                result.type = 'interview';
-            } else if (content.includes('笔试') || content.includes('在线测评') || content.includes('在线测试')) {
-                result.type = 'written';
-            } else if (content.includes('测评') || content.includes('性格测试')) {
-                result.type = 'assessment';
-            } else {
-                result.type = 'other';
+            result.type = detectEventType(content);
+            result.company = detectCompany(content);
+            const dateResult = detectDate(content);
+            result.date = dateResult.date;
+            result.dateSource = dateResult.source;
+            const timeResult = detectTime(content);
+            result.time = timeResult.time;
+            result.timeSource = timeResult.source;
+            const locationResult = detectLocation(content);
+            result.location = locationResult.location;
+            result.meetingLink = locationResult.meetingLink;
+            result.meetingId = locationResult.meetingId;
+
+            if (result.meetingLink && !result.location) {
+                result.location = '线上 - ' + result.meetingLink;
+            } else if (result.meetingId && !result.location) {
+                result.location = '线上 - 会议号：' + result.meetingId;
             }
 
-            const companyPatterns = [
-                /([\u4e00-\u9fa5]{2,20}?(?:科技|网络|信息|软件|数据|智能|互联|有限责任|股份)?公司)/g,
-                /([\u4e00-\u9fa5]{2,10}?(?:集团|银行|证券|保险|投资))/g,
-                /阿里巴巴|腾讯|字节跳动|百度|美团|京东|华为|小米|网易|滴滴|快手|B站|蚂蚁集团|宁德时代|比亚迪|拼多多|携程|滴滴出行|唯品会|360|搜狐|新浪|知乎/g
+            return result;
+        }
+
+        function detectEventType(content) {
+            const interviewKeywords = [
+                '面试', '终面', '一面', '二面', '三面', '群面', 'AC面', '评估中心',
+                '线上面试', '视频面试', '现场面试', '技术面', 'HR面', '主管面',
+                'VP面', '经理面', '总监面', '合伙人面', '复试', '初试', '加试'
             ];
 
-            for (const pattern of companyPatterns) {
+            const writtenKeywords = [
+                '笔试', '在线笔试', '线下笔试', '统一笔试', '专业笔试',
+                '线上笔试', '机考', '在线测试'
+            ];
+
+            const assessmentKeywords = [
+                '测评', '性格测试', '能力测评', '认知测评', '游戏化测评',
+                '在线测评', '心理测评', '职业测评', '综合测评'
+            ];
+
+            for (const keyword of interviewKeywords) {
+                if (content.includes(keyword)) {
+                    return 'interview';
+                }
+            }
+
+            for (const keyword of writtenKeywords) {
+                if (content.includes(keyword)) {
+                    return 'written';
+                }
+            }
+
+            for (const keyword of assessmentKeywords) {
+                if (content.includes(keyword)) {
+                    return 'assessment';
+                }
+            }
+
+            return 'other';
+        }
+
+        function detectCompany(content) {
+            const famousCompanies = [
+                '阿里巴巴', '阿里', '腾讯', '字节跳动', '字节', '抖音', '今日头条',
+                '百度', '美团', '京东', '华为', '小米', '网易', '滴滴', '快手',
+                'B站', '哔哩哔哩', '蚂蚁集团', '蚂蚁', '宁德时代', '比亚迪',
+                '拼多多', '携程', '滴滴出行', '唯品会', '360', '奇虎360',
+                '搜狐', '新浪', '微博', '知乎', '京东集团', '美团点评',
+                '微软', 'Microsoft', '谷歌', 'Google', '亚马逊', 'Amazon',
+                '苹果', 'Apple', 'Meta', '脸书', 'Facebook', 'Netflix', '奈飞',
+                '英特尔', 'Intel', '英伟达', 'NVIDIA', 'AMD', '高通', 'Qualcomm',
+                '甲骨文', 'Oracle', 'SAP', 'IBM', '思科', 'Cisco',
+                '摩根士丹利', '摩根大通', '高盛', '花旗', '汇丰',
+                '中金', '中信证券', '华泰证券', '国泰君安', '招商证券',
+                '中国银行', '工商银行', '建设银行', '农业银行', '交通银行',
+                '招商银行', '浦发银行', '民生银行', '兴业银行',
+                '平安集团', '中国人寿', '中国平安', '太平洋保险',
+                '国家电网', '南方电网', '中石油', '中石化', '中海油',
+                '中国建筑', '中国中铁', '中国铁建', '中国交建',
+                '华为技术', '中兴通讯', '小米科技', 'OPPO', 'vivo', '荣耀',
+                '理想汽车', '蔚来汽车', '小鹏汽车', '特斯拉', 'Tesla',
+                '宁德时代', '隆基绿能', '阳光电源', '比亚迪股份',
+                '海康威视', '大华股份', '科大讯飞', '商汤科技',
+                '旷视科技', '依图科技', '云从科技', '格灵深瞳',
+                '联想集团', '戴尔', 'Dell', '惠普', 'HP', '华硕', 'ASUS',
+                '宏碁', 'Acer', '技嘉', 'MSI', '七彩虹', '影驰',
+                '南方基金', '华夏基金', '嘉实基金', '易方达基金',
+                '博时基金', '广发基金', '工银瑞信', '建信基金',
+                '普华永道', 'PwC', '德勤', 'Deloitte', '安永', 'EY',
+                '毕马威', 'KPMG', '麦肯锡', 'McKinsey', '波士顿咨询', 'BCG',
+                '贝恩咨询', 'Bain', '奥纬咨询', 'Oliver Wyman',
+                '尼尔森', 'Nielsen', '益普索', 'Ipsos', '盖洛普', 'Gallup',
+                '顺丰速运', '京东物流', '菜鸟网络', '三通一达',
+                '中通快递', '圆通速递', '申通快递', '韵达股份',
+                '极兔速递', '中国邮政', 'EMS', '顺丰控股',
+                '牧原股份', '温氏股份', '新希望', '海大集团',
+                '贵州茅台', '五粮液', '泸州老窖', '山西汾酒',
+                '洋河股份', '古井贡酒', '郎酒', '习酒',
+                '中国中免', '美团-W', '阿里巴巴-SW', '腾讯控股',
+                '京东集团-SW', '小米集团-W', '快手-W', '哔哩哔哩-W',
+                '百度集团-SW', '拼多多', '蔚来-SW', '小鹏汽车-W',
+                '理想汽车-W', '携程集团-S', '网易-S', '京东健康',
+                '京东物流', '阿里健康', '平安好医生', '众安在线',
+                '阅文集团', '腾讯音乐', '爱奇艺', '优酷', '芒果超媒',
+                '光线传媒', '华谊兄弟', '万达电影', '中国电影',
+                '中国神华', '陕西煤业', '中煤能源', '兖州煤业',
+                '中国石化', '中国石油', '中国海洋石油', '中海油服',
+                '中国核电', '中国广核', '华能国际', '大唐发电',
+                '华电国际', '国电电力', '长江电力', '三峡能源',
+                '龙源电力', '中国电建', '中国能建', '葛洲坝',
+                '中国中车', '中国中铁', '中国铁建', '中国交建',
+                '中国建筑', '中国电建', '中国能建', '中国化学',
+                '中国建材', '海螺水泥', '中国巨石', '北新建材',
+                '三一重工', '中联重科', '徐工机械', '柳工机械',
+                '恒瑞医药', '药明康德', '云南白药', '片仔癀',
+                '长春高新', '智飞生物', '沃森生物', '康泰生物',
+                '复星医药', '上海医药', '华东医药', '新和成',
+                '海思科', '翰森制药', '中国生物制药', '石药集团',
+                '京东科技', '阿里云计算', '腾讯云', '百度智能云',
+                '华为云', '金山云', '青云科技', '优刻得',
+                '深信服', '奇安信', '启明星辰', '天融信',
+                '卫士通', '绿盟科技', '山石网科', '安恒信息',
+                '用友网络', '金蝶国际', '浪潮国际', '中国软件',
+                '东软集团', '东华软件', '神州信息', '长亮科技',
+                '恒生电子', '同花顺', '东方财富', '大智慧',
+                '广发证券', '华泰证券', '招商证券', '中信建投',
+                '海通证券', '国泰君安', '申万宏源', '中国银河',
+                '国信证券', '东方证券', '光大证券', '方正证券',
+                '中泰证券', '平安证券', '兴业证券', '长江证券'
+            ];
+
+            for (const company of famousCompanies) {
+                if (content.includes(company)) {
+                    return company;
+                }
+            }
+
+            const companySuffixes = [
+                '科技', '网络', '信息', '软件', '数据', '智能', '互联',
+                '有限责任', '股份', '集团', '银行', '证券', '保险', '投资',
+                '技术', '咨询', '服务', '实业', '发展', '控股', '管理',
+                '贸易', '物流', '供应链', '房地产', '置业', '物业',
+                '文化传媒', '广告', '公关', '会展', '旅游', '酒店',
+                '医疗', '医药', '生物', '健康', '教育', '培训',
+                '汽车', '新能源', '环保', '能源', '矿业', '建筑',
+                '工程', '设计', '规划', '研究院', '研究所', '实验室'
+            ];
+
+            for (const suffix of companySuffixes) {
+                const pattern = new RegExp('([\\u4e00-\\u9fa5]{2,15}(?:' + suffix + '))(?:公司|集团)?', 'g');
                 const matches = content.match(pattern);
                 if (matches && matches.length > 0) {
-                    result.company = matches[0];
+                    let bestMatch = matches[0];
+                    for (const match of matches) {
+                        if (match.length > bestMatch.length) {
+                            bestMatch = match;
+                        }
+                    }
+                    if (!bestMatch.includes('公司') && !bestMatch.includes('集团')) {
+                        bestMatch += '公司';
+                    }
+                    return bestMatch;
+                }
+            }
+
+            const companyPattern1 = /([\u4e00-\u9fa5]{2,15}公司)/g;
+            const matches1 = content.match(companyPattern1);
+            if (matches1 && matches1.length > 0) {
+                let bestMatch = matches1[0];
+                for (const match of matches1) {
+                    if (match.length > bestMatch.length) {
+                        bestMatch = match;
+                    }
+                }
+                return bestMatch;
+            }
+
+            const englishCompanyPattern = /(?:Microsoft|Google|Amazon|Apple|Meta|Facebook|Netflix|Intel|NVIDIA|AMD|Qualcomm|Oracle|SAP|IBM|Cisco|Dell|HP|Asus|Acer|Tesla|McKinsey|BCG|Bain|Deloitte|PwC|EY|KPMG)/i;
+            const englishMatch = content.match(englishCompanyPattern);
+            if (englishMatch) {
+                return englishMatch[0];
+            }
+
+            return null;
+        }
+
+        function detectDate(content) {
+            const today = new Date();
+            const result = { date: null, source: null };
+
+            const absolutePatterns = [
+                {
+                    regex: /(\d{4})年(\d{1,2})月(\d{1,2})[日号]?/,
+                    handler: (match) => {
+                        const year = parseInt(match[1]);
+                        const month = parseInt(match[2]);
+                        const day = parseInt(match[3]);
+                        return formatDateString(year, month, day);
+                    }
+                },
+                {
+                    regex: /(\d{4})[-/](\d{1,2})[-/](\d{1,2})/,
+                    handler: (match) => {
+                        const year = parseInt(match[1]);
+                        const month = parseInt(match[2]);
+                        const day = parseInt(match[3]);
+                        return formatDateString(year, month, day);
+                    }
+                },
+                {
+                    regex: /(\d{1,2})月(\d{1,2})[日号]?/,
+                    handler: (match) => {
+                        const year = today.getFullYear();
+                        const month = parseInt(match[1]);
+                        const day = parseInt(match[2]);
+                        let parsedDate = new Date(year, month - 1, day);
+                        if (parsedDate < today) {
+                            parsedDate = new Date(year + 1, month - 1, day);
+                        }
+                        return formatDateString(parsedDate.getFullYear(), parsedDate.getMonth() + 1, parsedDate.getDate());
+                    }
+                },
+                {
+                    regex: /(\d{1,2})[\/\.](\d{1,2})(?:[\/\.](\d{2,4}))?/,
+                    handler: (match) => {
+                        let year = today.getFullYear();
+                        let month = parseInt(match[1]);
+                        let day = parseInt(match[2]);
+                        
+                        if (match[3]) {
+                            year = parseInt(match[3]);
+                            if (year < 100) {
+                                year += 2000;
+                            }
+                        }
+                        
+                        if (month > 12) {
+                            const temp = month;
+                            month = day;
+                            day = temp;
+                        }
+                        
+                        let parsedDate = new Date(year, month - 1, day);
+                        if (!match[3] && parsedDate < today) {
+                            parsedDate = new Date(year + 1, month - 1, day);
+                        }
+                        
+                        return formatDateString(parsedDate.getFullYear(), parsedDate.getMonth() + 1, parsedDate.getDate());
+                    }
+                }
+            ];
+
+            for (const pattern of absolutePatterns) {
+                const match = content.match(pattern.regex);
+                if (match) {
+                    const date = pattern.handler(match);
+                    if (date) {
+                        result.date = date;
+                        result.source = 'absolute';
+                        return result;
+                    }
+                }
+            }
+
+            const relativePatterns = [
+                {
+                    keywords: ['明天'],
+                    handler: () => {
+                        const tomorrow = new Date(today);
+                        tomorrow.setDate(tomorrow.getDate() + 1);
+                        return formatDateString(tomorrow.getFullYear(), tomorrow.getMonth() + 1, tomorrow.getDate());
+                    }
+                },
+                {
+                    keywords: ['后天'],
+                    handler: () => {
+                        const dayAfter = new Date(today);
+                        dayAfter.setDate(dayAfter.getDate() + 2);
+                        return formatDateString(dayAfter.getFullYear(), dayAfter.getMonth() + 1, dayAfter.getDate());
+                    }
+                },
+                {
+                    keywords: ['今天', '今日'],
+                    handler: () => {
+                        return formatDateString(today.getFullYear(), today.getMonth() + 1, today.getDate());
+                    }
+                }
+            ];
+
+            for (const pattern of relativePatterns) {
+                for (const keyword of pattern.keywords) {
+                    if (content.includes(keyword)) {
+                        const date = pattern.handler();
+                        if (date) {
+                            result.date = date;
+                            result.source = 'relative';
+                            return result;
+                        }
+                    }
+                }
+            }
+
+            const weekDays = {
+                '日': 0, '天': 0,
+                '一': 1,
+                '二': 2,
+                '三': 3,
+                '四': 4,
+                '五': 5,
+                '六': 6
+            };
+
+            const weekPatterns = [
+                {
+                    regex: /(?:本)?周([一二三四五六日天])/,
+                    handler: (match) => {
+                        const targetDay = weekDays[match[1]];
+                        const currentDay = today.getDay();
+                        let daysToAdd = targetDay - currentDay;
+                        if (daysToAdd < 0) {
+                            daysToAdd += 7;
+                        }
+                        const targetDate = new Date(today);
+                        targetDate.setDate(today.getDate() + daysToAdd);
+                        return formatDateString(targetDate.getFullYear(), targetDate.getMonth() + 1, targetDate.getDate());
+                    }
+                },
+                {
+                    regex: /下[一]?周([一二三四五六日天])/,
+                    handler: (match) => {
+                        const targetDay = weekDays[match[1]];
+                        const currentDay = today.getDay();
+                        let daysToAdd = targetDay - currentDay + 7;
+                        const targetDate = new Date(today);
+                        targetDate.setDate(today.getDate() + daysToAdd);
+                        return formatDateString(targetDate.getFullYear(), targetDate.getMonth() + 1, targetDate.getDate());
+                    }
+                }
+            ];
+
+            for (const pattern of weekPatterns) {
+                const match = content.match(pattern.regex);
+                if (match) {
+                    const date = pattern.handler(match);
+                    if (date) {
+                        result.date = date;
+                        result.source = 'weekday';
+                        return result;
+                    }
+                }
+            }
+
+            return result;
+        }
+
+        function detectTime(content) {
+            const result = { time: null, source: null };
+
+            const timePatterns = [
+                {
+                    regex: /(\d{1,2})[:：](\d{2})(?::(\d{2}))?/,
+                    handler: (match, hasAmPm, period) => {
+                        let hour = parseInt(match[1]);
+                        const minute = match[2];
+                        
+                        if (hasAmPm) {
+                            if ((period === '下午' || period === '晚上' || period === '傍晚') && hour < 12) {
+                                hour += 12;
+                            } else if ((period === '凌晨' || period === '早上' || period === '上午') && hour === 12) {
+                                hour = 0;
+                            }
+                        }
+                        
+                        return `${hour.toString().padStart(2, '0')}:${minute}`;
+                    }
+                },
+                {
+                    regex: /(\d{1,2})点(\d{1,2})分?/,
+                    handler: (match, hasAmPm, period) => {
+                        let hour = parseInt(match[1]);
+                        const minute = match[2].padStart(2, '0');
+                        
+                        if (hasAmPm) {
+                            if ((period === '下午' || period === '晚上' || period === '傍晚') && hour < 12) {
+                                hour += 12;
+                            } else if ((period === '凌晨' || period === '早上' || period === '上午') && hour === 12) {
+                                hour = 0;
+                            }
+                        }
+                        
+                        return `${hour.toString().padStart(2, '0')}:${minute}`;
+                    }
+                },
+                {
+                    regex: /(\d{1,2})点半/,
+                    handler: (match, hasAmPm, period) => {
+                        let hour = parseInt(match[1]);
+                        
+                        if (hasAmPm) {
+                            if ((period === '下午' || period === '晚上' || period === '傍晚') && hour < 12) {
+                                hour += 12;
+                            } else if ((period === '凌晨' || period === '早上' || period === '上午') && hour === 12) {
+                                hour = 0;
+                            }
+                        }
+                        
+                        return `${hour.toString().padStart(2, '0')}:30`;
+                    }
+                },
+                {
+                    regex: /(\d{1,2})点(?:整|钟)?/,
+                    handler: (match, hasAmPm, period) => {
+                        let hour = parseInt(match[1]);
+                        
+                        if (hasAmPm) {
+                            if ((period === '下午' || period === '晚上' || period === '傍晚') && hour < 12) {
+                                hour += 12;
+                            } else if ((period === '凌晨' || period === '早上' || period === '上午') && hour === 12) {
+                                hour = 0;
+                            }
+                        }
+                        
+                        return `${hour.toString().padStart(2, '0')}:00`;
+                    }
+                }
+            ];
+
+            const amPmIndicators = ['下午', '晚上', '傍晚', '凌晨', '早上', '上午'];
+            let detectedPeriod = null;
+            let hasAmPm = false;
+
+            for (const indicator of amPmIndicators) {
+                if (content.includes(indicator)) {
+                    detectedPeriod = indicator;
+                    hasAmPm = true;
                     break;
                 }
             }
 
-            const datePatterns = [
-                /(\d{4})年(\d{1,2})月(\d{1,2})日?/,
-                /(\d{4})-(\d{1,2})-(\d{1,2})/,
-                /(\d{4})\/(\d{1,2})\/(\d{1,2})/,
-                /(\d{1,2})月(\d{1,2})日?/
-            ];
-
-            for (const pattern of datePatterns) {
-                const match = content.match(pattern);
+            for (const pattern of timePatterns) {
+                const match = content.match(pattern.regex);
                 if (match) {
-                    if (match[1] && match[2] && match[3]) {
-                        const year = match[1].length === 2 ? '20' + match[1] : match[1];
-                        const month = match[2].padStart(2, '0');
-                        const day = match[3].padStart(2, '0');
-                        result.date = `${year}-${month}-${day}`;
-                        break;
-                    } else if (match[0].includes('月')) {
-                        const today = new Date();
-                        const year = today.getFullYear();
-                        const month = match[1].padStart(2, '0');
-                        const day = match[2].padStart(2, '0');
-                        result.date = `${year}-${month}-${day}`;
-                        break;
+                    const time = pattern.handler(match, hasAmPm, detectedPeriod);
+                    if (time) {
+                        result.time = time;
+                        result.source = 'pattern';
+                        return result;
                     }
                 }
             }
 
-            const timePatterns = [
-                /(\d{1,2})[:：](\d{2})/,
-                /(\d{1,2})点(\d{2})分?/,
-                /(\d{1,2})点/,
-                /上午(\d{1,2})/,
-                /下午(\d{1,2})/,
-                /晚上(\d{1,2})/
+            if (hasAmPm) {
+                const hourMatch = content.match(/(?:上午|下午|晚上|凌晨|早上)[^\d]*(\d{1,2})[^\d]/);
+                if (hourMatch) {
+                    let hour = parseInt(hourMatch[1]);
+                    if ((detectedPeriod === '下午' || detectedPeriod === '晚上' || detectedPeriod === '傍晚') && hour < 12) {
+                        hour += 12;
+                    } else if ((detectedPeriod === '凌晨' || detectedPeriod === '早上' || detectedPeriod === '上午') && hour === 12) {
+                        hour = 0;
+                    }
+                    result.time = `${hour.toString().padStart(2, '0')}:00`;
+                    result.source = 'period';
+                    return result;
+                }
+            }
+
+            return result;
+        }
+
+        function detectLocation(content) {
+            const result = {
+                location: null,
+                meetingLink: null,
+                meetingId: null
+            };
+
+            const meetingLinkPatterns = [
+                /(https?:\/\/meeting\.tencent\.com\/[^\s<>"']+)/gi,
+                /(https?:\/\/[\w-]*\.zoom\.us\/[^\s<>"']+)/gi,
+                /(https?:\/\/meet\.google\.com\/[^\s<>"']+)/gi,
+                /(https?:\/\/teams\.microsoft\.com\/[^\s<>"']+)/gi,
+                /(https?:\/\/[\w-]*\.feishu\.cn\/[^\s<>"']+)/gi,
+                /(https?:\/\/[\w-]*\.larksuite\.com\/[^\s<>"']+)/gi,
+                /(https?:\/\/[\w-]*\.dingtalk\.com\/[^\s<>"']+)/gi,
+                /(https?:\/\/[\w-]*\.weixin\.qq\.com\/[^\s<>"']+)/gi
             ];
 
-            for (const pattern of timePatterns) {
+            for (const pattern of meetingLinkPatterns) {
+                const matches = content.match(pattern);
+                if (matches && matches.length > 0) {
+                    result.meetingLink = matches[0];
+                    break;
+                }
+            }
+
+            const meetingIdPatterns = [
+                /会议[号ID][：:：]?\s*(\d[\d\s-]{6,20}\d)/,
+                /会议号?[：:：]?\s*(\d{8,12})/,
+                /ID[：:：]?\s*(\d{8,12})/,
+                /[Ii][Dd][：:：]?\s*(\d{8,12})/
+            ];
+
+            for (const pattern of meetingIdPatterns) {
                 const match = content.match(pattern);
                 if (match) {
-                    let hour = 0;
-                    let minute = '00';
-
-                    if (match[2]) {
-                        hour = parseInt(match[1]);
-                        minute = match[2].padStart(2, '0');
-                    } else {
-                        hour = parseInt(match[1]);
-                    }
-
-                    if (content.includes('下午') || content.includes('晚上')) {
-                        if (hour < 12) hour += 12;
-                    }
-
-                    result.time = `${hour.toString().padStart(2, '0')}:${minute}`;
+                    result.meetingId = match[1].replace(/[\s-]/g, '');
                     break;
                 }
             }
 
             const locationPatterns = [
-                /地点[：:]\s*([^\n\r，。]+)/,
-                /地址[：:]\s*([^\n\r，。]+)/,
-                /线上([^\n\r，。]+)/,
-                /腾讯会议[：:]\s*([^\n\r，。]+)/,
-                /zoom[：:]\s*([^\n\r，。]+)/i,
-                /会议链接[：:]\s*([^\n\r，。]+)/
+                {
+                    regex: /(?:面试|笔试|测评|会议|活动)[点地]?[点址]?[：:：]\s*([^\n\r，。,；;\d]{6,60})/,
+                    priority: 1
+                },
+                {
+                    regex: /地[点址][：:：]\s*([^\n\r，。,；;]{4,100})/,
+                    priority: 2
+                },
+                {
+                    regex: /(?:北京市|上海市|广州市|深圳市|杭州市|南京市|成都市|武汉市|西安市|重庆市|天津市|苏州市|东莞市|宁波市|青岛市|无锡市|长沙市|郑州市|佛山市|泉州市|济南市|合肥市|福州市|厦门市|石家庄市|沈阳市|大连市|长春市|哈尔滨市|南宁市|昆明市|贵阳市|兰州市|太原市|南昌市|海口市)[\u4e00-\u9fa5]{2,20}(?:[路街道巷园场厦楼酒店大厦中心科技园产业园])[\u4e00-\u9fa5\d]{1,20}(?:[号院楼层室\d]{1,10})?/,
+                    priority: 3
+                },
+                {
+                    regex: /([\u4e00-\u9fa5]{2,20}(?:酒店|宾馆|大厦|中心|广场|科技园|产业园|工业园|创业园|孵化器|办公楼|写字楼))(?:[\u4e00-\u9fa5\d]{1,10}[层楼室\d]{0,8})?/,
+                    priority: 4
+                },
+                {
+                    regex: /([\u4e00-\u9fa5]{2,15}(?:大学|学院|学校|校区))(?:[\u4e00-\u9fa5\d]{1,20})?/,
+                    priority: 5
+                }
             ];
 
+            locationPatterns.sort((a, b) => a.priority - b.priority);
+
             for (const pattern of locationPatterns) {
-                const match = content.match(pattern);
-                if (match && match[1]) {
-                    result.location = match[1].trim();
-                    break;
+                const match = content.match(pattern.regex);
+                if (match) {
+                    const location = match[1] || match[0];
+                    if (location && location.length >= 2) {
+                        result.location = location.trim();
+                        break;
+                    }
                 }
             }
 
-            if (content.includes('线上') || content.includes('腾讯会议') || content.includes('zoom') || content.includes('视频')) {
-                if (!result.location) {
-                    result.location = '线上';
+            if (!result.location) {
+                const onlineIndicators = [
+                    '线上', '腾讯会议', 'Zoom', 'zoom', '飞书', '钉钉', '企业微信',
+                    '视频会议', '线上面试', '远程面试', '视频面试', '电话面试',
+                    '腾讯', '会议链接', '会议地址', '线上地址'
+                ];
+
+                for (const indicator of onlineIndicators) {
+                    if (content.includes(indicator)) {
+                        result.location = '线上';
+                        break;
+                    }
                 }
             }
 
             return result;
+        }
+
+        function formatDateString(year, month, day) {
+            const y = year.toString();
+            const m = month.toString().padStart(2, '0');
+            const d = day.toString().padStart(2, '0');
+            return `${y}-${m}-${d}`;
         }
 
         function confirmSmartAdd() {
@@ -1229,5 +1950,77 @@
             renderEvents();
         }, 60000);
     </script>
+
+    <div id="editModal" class="modal-overlay" onclick="closeEditModalOnOverlay(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2 id="modalTitle">✏️ 编辑事件</h2>
+                <button class="modal-close" onclick="closeEditModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <div class="form-group">
+                        <label for="editCompany">🏢 公司名称</label>
+                        <input type="text" id="editCompany" placeholder="例如：阿里巴巴、腾讯" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editEventType">📋 事件类型</label>
+                        <select id="editEventType" required>
+                            <option value="">请选择类型</option>
+                            <option value="interview">面试</option>
+                            <option value="written">笔试</option>
+                            <option value="assessment">测评</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editEventDate">📅 日期</label>
+                        <input type="date" id="editEventDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editEventTime">⏰ 时间</label>
+                        <input type="time" id="editEventTime" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editLocation">📍 地点</label>
+                        <input type="text" id="editLocation" placeholder="例如：线上腾讯会议、某酒店">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editNotes">💬 备注</label>
+                        <textarea id="editNotes" placeholder="其他需要注意的事项..."></textarea>
+                    </div>
+
+                    <div class="reminder-settings">
+                        <h4 style="margin-bottom: 10px; color: var(--text-dark);">🔔 提醒设置</h4>
+                        <label>
+                            <input type="checkbox" id="editReminder15">
+                            提前15分钟提醒
+                        </label>
+                        <label>
+                            <input type="checkbox" id="editReminder60">
+                            提前1小时提醒
+                        </label>
+                        <label>
+                            <input type="checkbox" id="editReminderDay">
+                            提前1天提醒
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" onclick="closeEditModal()">
+                    ❌ 取消
+                </button>
+                <button class="btn btn-primary" onclick="saveEditEvent()">
+                    💾 保存修改
+                </button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
